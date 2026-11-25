@@ -7,6 +7,7 @@ export interface StaffMemberRecord extends InstituteMembership {
   phone?: string;
   photoURL?: string;
   emailVerified?: boolean;
+  customPermissions?: string[];
 }
 
 export interface CreateStaffPayload {
@@ -28,8 +29,11 @@ async function getAuthHeader(): Promise<string> {
 }
 
 export async function fetchInstituteStaff(instituteId: string): Promise<StaffMemberRecord[]> {
+  const isDemo =
+    typeof window !== 'undefined' && Boolean(sessionStorage.getItem('pc_erp_demo_role'));
+
   if (!instituteId) {
-    return DEMO_MEMBERSHIPS;
+    return isDemo ? DEMO_MEMBERSHIPS : [];
   }
 
   const staffList: StaffMemberRecord[] = [];
@@ -78,6 +82,9 @@ export async function fetchInstituteStaff(instituteId: string): Promise<StaffMem
         email: userEmail,
         designation: typeof data.designation === 'string' ? data.designation : undefined,
         department: typeof data.department === 'string' ? data.department : undefined,
+        customPermissions: Array.isArray(data.customPermissions)
+          ? data.customPermissions.map(String)
+          : undefined,
         phone,
         photoURL,
         createdBy: String(data.createdBy || ''),
@@ -85,9 +92,14 @@ export async function fetchInstituteStaff(instituteId: string): Promise<StaffMem
         updatedAt: data.updatedAt,
       });
     }
-  } catch {}
+  } catch (err) {
+    if (isDemo) {
+      return DEMO_MEMBERSHIPS;
+    }
+    throw err;
+  }
 
-  if (staffList.length === 0) {
+  if (staffList.length === 0 && isDemo) {
     return DEMO_MEMBERSHIPS;
   }
 
@@ -213,4 +225,134 @@ export async function revokeStaffMembership(
   }
 
   return data;
+}
+
+export async function revokeStaffSessions(
+  instituteId: string,
+  targetUid: string
+): Promise<{ success: boolean; message?: string }> {
+  const authHeader = await getAuthHeader();
+
+  const res = await fetch(`/api/erp/provisioning/staff/${targetUid}/revoke-sessions`, {
+    method: 'POST',
+    headers: {
+      Authorization: authHeader,
+      'x-institute-id': instituteId,
+    },
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || 'Failed to revoke active staff sessions.');
+  }
+
+  return data;
+}
+
+export async function triggerPasswordReset(
+  instituteId: string,
+  targetUid: string
+): Promise<{ success: boolean; email: string; resetLink: string }> {
+  const authHeader = await getAuthHeader();
+
+  const res = await fetch(`/api/erp/provisioning/staff/${targetUid}/reset-password`, {
+    method: 'POST',
+    headers: {
+      Authorization: authHeader,
+      'x-institute-id': instituteId,
+    },
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || 'Failed to trigger password reset.');
+  }
+
+  return data;
+}
+
+export interface AuditLogRecord {
+  id: string;
+  instituteId: string;
+  action: string;
+  actorUid: string;
+  actorRole: string;
+  targetUid?: string;
+  timestamp: string;
+  ipAddress?: string;
+  userAgent?: string;
+  metadata?: Record<string, unknown>;
+}
+
+export async function fetchInstituteAuditLogs(
+  instituteId: string,
+  limit = 50
+): Promise<AuditLogRecord[]> {
+  const authHeader = await getAuthHeader();
+
+  const res = await fetch(`/api/erp/provisioning/audit-logs?limit=${limit}`, {
+    method: 'GET',
+    headers: {
+      Authorization: authHeader,
+      'x-institute-id': instituteId,
+    },
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || 'Failed to fetch audit logs.');
+  }
+
+  return data.logs || [];
+}
+
+export async function updateStaffPermissions(
+  instituteId: string,
+  targetUid: string,
+  customPermissions: string[]
+): Promise<{ success: boolean; customPermissions: string[] }> {
+  const authHeader = await getAuthHeader();
+
+  const res = await fetch(`/api/erp/provisioning/staff/${targetUid}/permissions`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: authHeader,
+      'x-institute-id': instituteId,
+    },
+    body: JSON.stringify({ customPermissions }),
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || 'Failed to update staff permissions.');
+  }
+
+  return data;
+}
+
+export function exportStaffCsv(staff: StaffMemberRecord[]): string {
+  const headers = [
+    'Display Name',
+    'Email',
+    'Phone',
+    'Role',
+    'Designation',
+    'Department',
+    'Status',
+    'Created At',
+  ];
+
+  const rows = staff.map((s) => [
+    `"${(s.displayName || '').replace(/"/g, '""')}"`,
+    `"${(s.email || '').replace(/"/g, '""')}"`,
+    `"${(s.phone || '').replace(/"/g, '""')}"`,
+    `"${s.role}"`,
+    `"${(s.designation || '').replace(/"/g, '""')}"`,
+    `"${(s.department || '').replace(/"/g, '""')}"`,
+    `"${s.status}"`,
+    `"${s.createdAt ? String(s.createdAt) : ''}"`,
+  ]);
+
+  return [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
 }

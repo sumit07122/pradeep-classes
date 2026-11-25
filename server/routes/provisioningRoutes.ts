@@ -10,6 +10,10 @@ import {
   updateStaffRole,
   setStaffStatus,
   revokeStaffMembership,
+  revokeStaffSessions,
+  triggerPasswordReset,
+  fetchInstituteAuditLogs,
+  updateStaffPermissions,
 } from '../services/provisioningService';
 
 const router = Router();
@@ -226,6 +230,125 @@ router.post(
       res.json(result);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to revoke staff membership.';
+      res.status(400).json({ error: message });
+    }
+  }
+);
+
+// 7. Revoke Staff Active Sessions
+router.post(
+  '/staff/:uid/revoke-sessions',
+  verifyStaffToken,
+  requireStaffRole(['institute_owner', 'institute_admin']),
+  async (req: Request, res: Response) => {
+    const session = req.staffSession!;
+    const targetUid = req.params.uid;
+
+    if (!targetUid) {
+      res.status(400).json({ error: 'Target staff UID is required.' });
+      return;
+    }
+
+    try {
+      const result = await revokeStaffSessions({
+        callerUid: session.uid,
+        callerRole: session.role,
+        instituteId: session.instituteId,
+        targetUid,
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      });
+      res.json(result);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to revoke staff sessions.';
+      res.status(400).json({ error: message });
+    }
+  }
+);
+
+// 8. Trigger Password Reset
+router.post(
+  '/staff/:uid/reset-password',
+  verifyStaffToken,
+  requireStaffRole(['institute_owner', 'institute_admin']),
+  async (req: Request, res: Response) => {
+    const session = req.staffSession!;
+    const targetUid = req.params.uid;
+
+    if (!targetUid) {
+      res.status(400).json({ error: 'Target staff UID is required.' });
+      return;
+    }
+
+    try {
+      const result = await triggerPasswordReset({
+        callerUid: session.uid,
+        callerRole: session.role,
+        instituteId: session.instituteId,
+        targetUid,
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      });
+      res.json(result);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to trigger password reset.';
+      res.status(400).json({ error: message });
+    }
+  }
+);
+
+// 9. Fetch Institute Audit Logs
+router.get(
+  '/audit-logs',
+  verifyStaffToken,
+  requireStaffRole(['institute_owner', 'institute_admin']),
+  async (req: Request, res: Response) => {
+    const session = req.staffSession!;
+    const limit = req.query.limit ? parseInt(String(req.query.limit), 10) : 50;
+
+    try {
+      const logs = await fetchInstituteAuditLogs({
+        callerUid: session.uid,
+        callerRole: session.role,
+        instituteId: session.instituteId,
+        limit,
+      });
+      res.json({ logs });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to fetch audit logs.';
+      res.status(400).json({ error: message });
+    }
+  }
+);
+
+// 10. Update Staff Granular Permissions
+router.patch(
+  '/staff/:uid/permissions',
+  verifyStaffToken,
+  requireStaffRole(['institute_owner']),
+  async (req: Request, res: Response) => {
+    const session = req.staffSession!;
+    const targetUid = req.params.uid;
+    const { customPermissions } = req.body;
+
+    if (!targetUid || !Array.isArray(customPermissions)) {
+      res.status(400).json({ error: 'targetUid and customPermissions array are required.' });
+      return;
+    }
+
+    try {
+      const result = await updateStaffPermissions({
+        callerUid: session.uid,
+        callerRole: session.role,
+        instituteId: session.instituteId,
+        targetUid,
+        customPermissions: customPermissions.map(String),
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      });
+      res.json(result);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to update staff permissions.';
       res.status(400).json({ error: message });
     }
   }

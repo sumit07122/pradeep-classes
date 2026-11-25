@@ -113,6 +113,8 @@ export const ROLE_DEFINITIONS: Record<ErpRole, RoleDefinition> = {
   },
 };
 
+export const ALL_PERMISSIONS: readonly ErpPermission[] = ROLE_DEFINITIONS.institute_owner.permissions;
+
 export const ERP_NAV_ITEMS: readonly ErpNavItem[] = [
   {
     id: 'owner-dashboard',

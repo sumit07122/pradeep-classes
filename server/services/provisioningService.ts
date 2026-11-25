@@ -499,3 +499,174 @@ export async function revokeStaffMembership(input: RevokeStaffInput) {
     status: 'revoked',
   };
 }
+
+export async function revokeStaffSessions(input: {
+  callerUid: string;
+  callerRole: ErpRole;
+  instituteId: string;
+  targetUid: string;
+  ipAddress?: string;
+  userAgent?: string;
+}) {
+  if (input.callerRole !== 'institute_owner' && input.callerRole !== 'institute_admin') {
+    throw new Error('Unauthorized: Only Owners and Admins can revoke sessions.');
+  }
+
+  const adminAuth = getAdminAuth();
+  const adminDb = getAdminFirestore();
+  const membershipId = `${input.instituteId}_${input.targetUid}`;
+  const memDoc = await adminDb.collection('memberships').doc(membershipId).get();
+
+  if (!memDoc.exists) {
+    throw new Error('Target membership does not exist.');
+  }
+
+  const memberData = memDoc.data()!;
+  if (input.callerRole === 'institute_admin' && memberData.role === 'institute_owner') {
+    throw new Error('Institute Admin cannot revoke Institute Owner sessions.');
+  }
+
+  await adminAuth.revokeRefreshTokens(input.targetUid);
+
+  await logAuditEvent({
+    instituteId: input.instituteId,
+    action: 'staff:sessions_revoked',
+    actorUid: input.callerUid,
+    actorRole: input.callerRole,
+    targetUid: input.targetUid,
+    ipAddress: input.ipAddress,
+    userAgent: input.userAgent,
+  });
+
+  return {
+    success: true,
+    uid: input.targetUid,
+    message: 'Active sessions revoked successfully.',
+  };
+}
+
+export async function triggerPasswordReset(input: {
+  callerUid: string;
+  callerRole: ErpRole;
+  instituteId: string;
+  targetUid: string;
+  ipAddress?: string;
+  userAgent?: string;
+}) {
+  if (input.callerRole !== 'institute_owner' && input.callerRole !== 'institute_admin') {
+    throw new Error('Unauthorized: Only Owners and Admins can trigger password resets.');
+  }
+
+  const adminAuth = getAdminAuth();
+  const adminDb = getAdminFirestore();
+  const membershipId = `${input.instituteId}_${input.targetUid}`;
+  const memDoc = await adminDb.collection('memberships').doc(membershipId).get();
+
+  if (!memDoc.exists) {
+    throw new Error('Target membership does not exist.');
+  }
+
+  const memberData = memDoc.data()!;
+  if (input.callerRole === 'institute_admin' && memberData.role === 'institute_owner') {
+    throw new Error('Institute Admin cannot reset Owner password.');
+  }
+
+  const userRecord = await adminAuth.getUser(input.targetUid);
+  if (!userRecord.email) {
+    throw new Error('Staff user has no email address configured.');
+  }
+
+  const resetLink = await adminAuth.generatePasswordResetLink(userRecord.email);
+
+  await logAuditEvent({
+    instituteId: input.instituteId,
+    action: 'staff:password_reset_triggered',
+    actorUid: input.callerUid,
+    actorRole: input.callerRole,
+    targetUid: input.targetUid,
+    ipAddress: input.ipAddress,
+    userAgent: input.userAgent,
+  });
+
+  return {
+    success: true,
+    uid: input.targetUid,
+    email: userRecord.email,
+    resetLink,
+  };
+}
+
+export async function fetchInstituteAuditLogs(input: {
+  callerUid: string;
+  callerRole: ErpRole;
+  instituteId: string;
+  limit?: number;
+}) {
+  if (input.callerRole !== 'institute_owner' && input.callerRole !== 'institute_admin') {
+    throw new Error('Unauthorized: Only Owners and Admins can view audit logs.');
+  }
+
+  const adminDb = getAdminFirestore();
+  const maxLimit = Math.min(input.limit || 50, 100);
+
+  const snapshot = await adminDb
+    .collection('audit_logs')
+    .where('instituteId', '==', input.instituteId)
+    .orderBy('timestamp', 'desc')
+    .limit(maxLimit)
+    .get();
+
+  return snapshot.docs.map((doc) => ({
+    id: doc.id,
+    ...doc.data(),
+  }));
+}
+
+export async function updateStaffPermissions(input: {
+  callerUid: string;
+  callerRole: ErpRole;
+  instituteId: string;
+  targetUid: string;
+  customPermissions: string[];
+  ipAddress?: string;
+  userAgent?: string;
+}) {
+  if (input.callerRole !== 'institute_owner') {
+    throw new Error('Only the Institute Owner can modify granular staff permissions.');
+  }
+
+  const adminDb = getAdminFirestore();
+  const membershipId = `${input.instituteId}_${input.targetUid}`;
+  const memRef = adminDb.collection('memberships').doc(membershipId);
+  const memDoc = await memRef.get();
+
+  if (!memDoc.exists) {
+    throw new Error('Staff membership record not found.');
+  }
+
+  const currentData = memDoc.data()!;
+  const now = new Date().toISOString();
+
+  await memRef.update({
+    customPermissions: input.customPermissions,
+    updatedAt: now,
+  });
+
+  await logAuditEvent({
+    instituteId: input.instituteId,
+    action: 'staff:permissions_updated',
+    actorUid: input.callerUid,
+    actorRole: input.callerRole,
+    targetUid: input.targetUid,
+    previousValue: { customPermissions: currentData.customPermissions || [] },
+    newValue: { customPermissions: input.customPermissions },
+    ipAddress: input.ipAddress,
+    userAgent: input.userAgent,
+  });
+
+  return {
+    success: true,
+    uid: input.targetUid,
+    customPermissions: input.customPermissions,
+  };
+}

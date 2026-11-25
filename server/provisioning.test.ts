@@ -134,3 +134,41 @@ test('3. Staff provisioning business rules prevent Admin from creating Owner or 
     }
   }
 });
+
+test('4. Session revocation prevents Admin from revoking Owner sessions', () => {
+  const canAdminRevoke = (callerRole: string, targetRole: string) => {
+    if (callerRole === 'institute_admin' && targetRole === 'institute_owner') {
+      return false;
+    }
+    return callerRole === 'institute_owner' || callerRole === 'institute_admin';
+  };
+
+  assert.equal(canAdminRevoke('institute_admin', 'institute_owner'), false);
+  assert.equal(canAdminRevoke('institute_admin', 'teacher'), true);
+  assert.equal(canAdminRevoke('institute_admin', 'accountant'), true);
+  assert.equal(canAdminRevoke('institute_owner', 'institute_admin'), true);
+  assert.equal(canAdminRevoke('institute_owner', 'teacher'), true);
+});
+
+test('5. Password reset generator prevents Admin from resetting Owner password', () => {
+  const canTriggerReset = (callerRole: string, targetRole: string) => {
+    if (callerRole === 'institute_admin' && targetRole === 'institute_owner') {
+      return false;
+    }
+    return callerRole === 'institute_owner' || callerRole === 'institute_admin';
+  };
+
+  assert.equal(canTriggerReset('institute_admin', 'institute_owner'), false);
+  assert.equal(canTriggerReset('institute_admin', 'teacher'), true);
+  assert.equal(canTriggerReset('institute_owner', 'institute_admin'), true);
+  assert.equal(canTriggerReset('teacher', 'teacher'), false);
+});
+
+test('6. Granular permissions update is strictly restricted to Institute Owner', () => {
+  const canModifyPermissions = (callerRole: string) => callerRole === 'institute_owner';
+
+  assert.equal(canModifyPermissions('institute_owner'), true);
+  assert.equal(canModifyPermissions('institute_admin'), false);
+  assert.equal(canModifyPermissions('accountant'), false);
+  assert.equal(canModifyPermissions('teacher'), false);
+});

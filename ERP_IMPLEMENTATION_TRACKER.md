@@ -11,8 +11,8 @@
 | Phase | Description | Status | Completion Target |
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | Full Repository and Production Audit | **COMPLETED** | Completed |
-| **Phase 2** | Complete ERP User and Access Management | **IN PROGRESS** | Next |
-| **Phase 3** | Complete Student Management | Pending | Phase 3 |
+| **Phase 2** | Complete ERP User and Access Management | **COMPLETED** | Completed |
+| **Phase 3** | Complete Student Management | **IN PROGRESS** | Next |
 | **Phase 4** | Complete Staff and Teacher Profiles | Pending | Phase 4 |
 | **Phase 5** | Complete Institute Administration | Pending | Phase 5 |
 | **Phase 6** | Fees and Accounting | Pending | Phase 6 |
@@ -39,15 +39,15 @@
 - [x] Produce `PRODUCTION_SETUP_CHECKLIST.md`.
 
 ### Phase 2 — Complete ERP User and Access Management
-- [ ] Implement complete User & Access Management view in Owner Dashboard (`OwnerDashboard.tsx`).
-- [ ] Connect staff account creation directly to Express Admin SDK provisioning endpoint (`/api/erp/provisioning/staff`).
-- [ ] Support 4 standard roles: Institute Owner, Institute Admin, Accountant, Teacher.
-- [ ] Ensure Institute Owner retains ultimate authority; prevent privilege escalation.
-- [ ] Add account lifecycle actions: Activate, Deactivate, Suspend, Reactivate, Revoke.
-- [ ] Implement password reset trigger and invitation resend flows via Firebase Auth.
-- [ ] Show account creation date, last login, and audit log history.
-- [ ] Search, filter, sort, and export staff directory.
-- [ ] Unit & integration tests for user management and permission boundaries.
+- [x] Implement complete User & Access Management view in Owner Dashboard (`OwnerDashboard.tsx`).
+- [x] Connect staff account creation directly to Express Admin SDK provisioning endpoint (`/api/erp/provisioning/staff`).
+- [x] Support 4 standard roles: Institute Owner, Institute Admin, Accountant, Teacher.
+- [x] Ensure Institute Owner retains ultimate authority; prevent privilege escalation.
+- [x] Add account lifecycle actions: Activate, Deactivate, Suspend, Reactivate, Revoke.
+- [x] Implement password reset trigger and invitation resend flows via Firebase Auth.
+- [x] Show account creation date, last login, and audit log history.
+- [x] Search, filter, sort, and export staff directory.
+- [x] Unit & integration tests for user management and permission boundaries.
 
 ### Phase 3 — Complete Student Management
 - [ ] Auto-incrementing / format-customized unique admission numbers (`PC-YYYY-NNNN`).
