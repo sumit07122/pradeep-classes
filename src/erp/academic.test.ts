@@ -88,3 +88,25 @@ test('academic structures conform to required schema types and invariants', () =
   };
   assert.equal(subject.code, 'MATH-10');
 });
+
+test('course and batch lifecycle support active and archived statuses', () => {
+  const activeBatch: Batch = {
+    id: 'b1',
+    instituteId: 'inst_1',
+    courseId: 'c1',
+    name: 'Evening Batch',
+    code: 'EV-01',
+    academicSessionId: 'ses_1',
+    startDate: '2026-04-01',
+    maxCapacity: 30,
+    status: 'active',
+  };
+
+  const archivedBatch: Batch = {
+    ...activeBatch,
+    status: 'archived',
+  };
+
+  assert.equal(activeBatch.status, 'active');
+  assert.equal(archivedBatch.status, 'archived');
+});

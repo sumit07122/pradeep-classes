@@ -134,6 +134,9 @@ export async function saveAcademicSession(
 // ==========================================
 
 export async function fetchCourses(instituteId: string): Promise<Course[]> {
+  const isDemo =
+    typeof window !== 'undefined' && Boolean(sessionStorage.getItem('pc_erp_demo_role'));
+
   try {
     const q = query(collection(db, 'courses'), where('instituteId', '==', instituteId));
     const snap = await getDocs(q);
@@ -150,8 +153,11 @@ export async function fetchCourses(instituteId: string): Promise<Course[]> {
         updatedAt: d.data().updatedAt,
       }));
     }
-  } catch {}
-  return DEMO_COURSES;
+  } catch (err) {
+    if (isDemo) return DEMO_COURSES;
+    throw err;
+  }
+  return isDemo ? DEMO_COURSES : [];
 }
 
 export async function saveCourse(
@@ -186,11 +192,22 @@ export async function archiveCourse(courseId: string): Promise<void> {
   });
 }
 
+export async function restoreCourse(courseId: string): Promise<void> {
+  const ref = doc(db, 'courses', courseId);
+  await updateDoc(ref, {
+    status: 'active',
+    updatedAt: new Date(),
+  });
+}
+
 // ==========================================
 // Batches
 // ==========================================
 
 export async function fetchBatches(instituteId: string): Promise<Batch[]> {
+  const isDemo =
+    typeof window !== 'undefined' && Boolean(sessionStorage.getItem('pc_erp_demo_role'));
+
   try {
     const q = query(collection(db, 'batches'), where('instituteId', '==', instituteId));
     const snap = await getDocs(q);
@@ -213,8 +230,11 @@ export async function fetchBatches(instituteId: string): Promise<Batch[]> {
         updatedAt: d.data().updatedAt,
       }));
     }
-  } catch {}
-  return DEMO_BATCHES;
+  } catch (err) {
+    if (isDemo) return DEMO_BATCHES;
+    throw err;
+  }
+  return isDemo ? DEMO_BATCHES : [];
 }
 
 export async function saveBatch(
@@ -249,11 +269,22 @@ export async function archiveBatch(batchId: string): Promise<void> {
   });
 }
 
+export async function restoreBatch(batchId: string): Promise<void> {
+  const ref = doc(db, 'batches', batchId);
+  await updateDoc(ref, {
+    status: 'active',
+    updatedAt: new Date(),
+  });
+}
+
 // ==========================================
 // Classrooms
 // ==========================================
 
 export async function fetchClassrooms(instituteId: string): Promise<Classroom[]> {
+  const isDemo =
+    typeof window !== 'undefined' && Boolean(sessionStorage.getItem('pc_erp_demo_role'));
+
   try {
     const q = query(collection(db, 'classrooms'), where('instituteId', '==', instituteId));
     const snap = await getDocs(q);
@@ -269,8 +300,11 @@ export async function fetchClassrooms(instituteId: string): Promise<Classroom[]>
         updatedAt: d.data().updatedAt,
       }));
     }
-  } catch {}
-  return DEMO_CLASSROOMS;
+  } catch (err) {
+    if (isDemo) return DEMO_CLASSROOMS;
+    throw err;
+  }
+  return isDemo ? DEMO_CLASSROOMS : [];
 }
 
 export async function saveClassroom(
@@ -302,6 +336,9 @@ export async function saveClassroom(
 // ==========================================
 
 export async function fetchSubjects(instituteId: string): Promise<Subject[]> {
+  const isDemo =
+    typeof window !== 'undefined' && Boolean(sessionStorage.getItem('pc_erp_demo_role'));
+
   try {
     const q = query(collection(db, 'subjects'), where('instituteId', '==', instituteId));
     const snap = await getDocs(q);
@@ -319,8 +356,11 @@ export async function fetchSubjects(instituteId: string): Promise<Subject[]> {
         updatedAt: d.data().updatedAt,
       }));
     }
-  } catch {}
-  return DEMO_SUBJECTS;
+  } catch (err) {
+    if (isDemo) return DEMO_SUBJECTS;
+    throw err;
+  }
+  return isDemo ? DEMO_SUBJECTS : [];
 }
 
 export async function saveSubject(
