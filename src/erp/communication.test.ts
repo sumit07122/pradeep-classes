@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { terminate } from 'firebase/firestore';
+import { db } from '../lib/firebase';
 import {
   cleanPhoneNumber,
   generateWhatsAppLink,
@@ -72,4 +74,10 @@ test('Announcement types enforce valid priority and audience models', () => {
 
   assert.equal(announcement.targetAudience, 'all');
   assert.equal(announcement.priority, 'important');
+});
+
+test.after(async () => {
+  try {
+    await terminate(db);
+  } catch {}
 });

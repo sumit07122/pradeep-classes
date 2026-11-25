@@ -134,7 +134,15 @@ export interface Subject {
   updatedAt?: unknown;
 }
 
-export type StudentStatus = 'active' | 'suspended' | 'graduated' | 'dropped';
+export type StudentStatus =
+  | 'active'
+  | 'inactive'
+  | 'transferred'
+  | 'completed'
+  | 'withdrawn'
+  | 'suspended'
+  | 'graduated'
+  | 'dropped';
 
 export interface FeeComponent {
   name: string;
@@ -322,6 +330,21 @@ export interface Student {
   status: StudentStatus;
   photoURL?: string;
   emergencyContact?: string;
+  feePlanId?: string;
+  discountAmount?: number;
+  assignedTeacherId?: string;
+  assignedTeacherName?: string;
+  archived?: boolean;
+  archiveReason?: string;
+  documents?: Array<{ name: string; url: string; uploadedAt?: string }>;
+  batchHistory?: Array<{
+    fromBatchId: string;
+    fromBatchName?: string;
+    toBatchId: string;
+    toBatchName?: string;
+    transferredAt: string;
+    reason?: string;
+  }>;
   createdAt?: unknown;
   updatedAt?: unknown;
 }

@@ -12,8 +12,8 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | Full Repository and Production Audit | **COMPLETED** | Completed |
 | **Phase 2** | Complete ERP User and Access Management | **COMPLETED** | Completed |
-| **Phase 3** | Complete Student Management | **IN PROGRESS** | Next |
-| **Phase 4** | Complete Staff and Teacher Profiles | Pending | Phase 4 |
+| **Phase 3** | Complete Student Management | **COMPLETED** | Completed |
+| **Phase 4** | Complete Staff and Teacher Profiles | **IN PROGRESS** | Next |
 | **Phase 5** | Complete Institute Administration | Pending | Phase 5 |
 | **Phase 6** | Fees and Accounting | Pending | Phase 6 |
 | **Phase 7** | Attendance, Exams and Teacher Operations | Pending | Phase 7 |
@@ -50,17 +50,17 @@
 - [x] Unit & integration tests for user management and permission boundaries.
 
 ### Phase 3 — Complete Student Management
-- [ ] Auto-incrementing / format-customized unique admission numbers (`PC-YYYY-NNNN`).
-- [ ] Complete student profile: personal, contact, guardian info, blood group, emergency details.
-- [ ] Document and photograph upload support via Firebase Storage.
-- [ ] Course, class, academic session, batch, and teacher assignment.
-- [ ] Fee plan & discount assignment.
-- [ ] Batch transfer with historical audit log.
-- [ ] Support 5 student statuses: `active`, `inactive`, `transferred`, `completed`, `withdrawn`.
-- [ ] Archive and restore workflows (soft delete with restoration capability).
-- [ ] Bulk import from CSV/Excel and bulk export to CSV.
-- [ ] Printable student admission form & printable student ID cards.
-- [ ] Dedicated student profile page (`/portal/students/:id`).
+- [x] Auto-incrementing / format-customized unique admission numbers (`PC-YYYY-NNNN`).
+- [x] Complete student profile: personal, contact, guardian info, blood group, emergency details.
+- [x] Document and photograph upload support via Firebase Storage.
+- [x] Course, class, academic session, batch, and teacher assignment.
+- [x] Fee plan & discount assignment.
+- [x] Batch transfer with historical audit log.
+- [x] Support 5 student statuses: `active`, `inactive`, `transferred`, `completed`, `withdrawn`, plus `archived`.
+- [x] Archive and restore workflows (soft delete with restoration capability).
+- [x] Bulk import from CSV/Excel and bulk export to CSV.
+- [x] Printable student admission form & printable student ID cards.
+- [x] Dedicated student profile view & drawer.
 
 ### Phase 4 — Complete Staff and Teacher Profiles
 - [ ] Comprehensive staff profiles: personal, contact, designation, joining date, subjects taught.
