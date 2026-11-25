@@ -22,7 +22,10 @@ export interface FeePaymentFilter {
  * Fetch all fee structures configured for an institute
  */
 export async function fetchFeeStructures(instituteId: string): Promise<FeeStructure[]> {
-  if (!instituteId) return DEMO_FEE_STRUCTURES;
+  const isDemo =
+    typeof window !== 'undefined' && Boolean(sessionStorage.getItem('pc_erp_demo_role'));
+
+  if (!instituteId) return isDemo ? DEMO_FEE_STRUCTURES : [];
   try {
     const q = query(collection(db, 'fee_structures'), where('instituteId', '==', instituteId));
     const snap = await getDocs(q);
@@ -46,8 +49,11 @@ export async function fetchFeeStructures(instituteId: string): Promise<FeeStruct
         };
       });
     }
-  } catch {}
-  return DEMO_FEE_STRUCTURES;
+  } catch (err) {
+    if (isDemo) return DEMO_FEE_STRUCTURES;
+    throw err;
+  }
+  return isDemo ? DEMO_FEE_STRUCTURES : [];
 }
 
 /**
@@ -84,7 +90,10 @@ export async function fetchFeePayments(
   instituteId: string,
   filter?: FeePaymentFilter
 ): Promise<FeePayment[]> {
-  if (!instituteId) return DEMO_FEE_PAYMENTS;
+  const isDemo =
+    typeof window !== 'undefined' && Boolean(sessionStorage.getItem('pc_erp_demo_role'));
+
+  if (!instituteId) return isDemo ? DEMO_FEE_PAYMENTS : [];
   let results: FeePayment[] = [];
 
   try {
@@ -117,9 +126,12 @@ export async function fetchFeePayments(
         };
       });
     }
-  } catch {}
+  } catch (err) {
+    if (isDemo) return DEMO_FEE_PAYMENTS;
+    throw err;
+  }
 
-  if (results.length === 0) {
+  if (results.length === 0 && isDemo) {
     results = [...DEMO_FEE_PAYMENTS];
   }
 
