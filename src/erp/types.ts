@@ -360,6 +360,16 @@ export interface InstituteMembership {
   designation?: string;
   department?: string;
   phone?: string;
+  joiningDate?: string;
+  employmentStatus?: 'full_time' | 'part_time' | 'visiting';
+  subjectsTaught?: string[];
+  assignedBatches?: string[];
+  assignedClassrooms?: string[];
+  salaryAmount?: number;
+  salaryType?: 'fixed_monthly' | 'per_lecture';
+  documents?: Array<{ name: string; url: string; uploadedAt?: string }>;
+  emergencyContact?: string;
+  address?: string;
   createdBy: string;
   createdAt?: unknown;
   updatedAt?: unknown;

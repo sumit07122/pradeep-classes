@@ -13,8 +13,8 @@
 | **Phase 1** | Full Repository and Production Audit | **COMPLETED** | Completed |
 | **Phase 2** | Complete ERP User and Access Management | **COMPLETED** | Completed |
 | **Phase 3** | Complete Student Management | **COMPLETED** | Completed |
-| **Phase 4** | Complete Staff and Teacher Profiles | **IN PROGRESS** | Next |
-| **Phase 5** | Complete Institute Administration | Pending | Phase 5 |
+| **Phase 4** | Complete Staff and Teacher Profiles | **COMPLETED** | Completed |
+| **Phase 5** | Complete Institute Administration | **IN PROGRESS** | Next |
 | **Phase 6** | Fees and Accounting | Pending | Phase 6 |
 | **Phase 7** | Attendance, Exams and Teacher Operations | Pending | Phase 7 |
 | **Phase 8** | Communication and Notifications | Pending | Phase 8 |
@@ -63,12 +63,12 @@
 - [x] Dedicated student profile view & drawer.
 
 ### Phase 4 — Complete Staff and Teacher Profiles
-- [ ] Comprehensive staff profiles: personal, contact, designation, joining date, subjects taught.
-- [ ] Batch and classroom assignments for teachers.
-- [ ] Faculty timetable display and teaching hours summary.
-- [ ] Teacher isolation: verify teachers only see their assigned batches and students.
-- [ ] Staff document attachments and salary configurations.
-- [ ] Deactivation, reactivation, and archive options for former staff.
+- [x] Comprehensive staff profiles: personal, contact, designation, joining date, subjects taught.
+- [x] Batch and classroom assignments for teachers.
+- [x] Faculty timetable display and teaching hours summary.
+- [x] Teacher isolation: verify teachers only see their assigned batches and students.
+- [x] Staff document attachments and salary configurations.
+- [x] Deactivation, reactivation, and archive options for former staff.
 
 ### Phase 5 — Complete Institute Administration
 - [ ] Institute settings management: name, logo, address, contact, operating hours, holidays.
