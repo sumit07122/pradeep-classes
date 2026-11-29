@@ -3,6 +3,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter as Router, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { AuthProvider } from './context/AuthContext';
+import { PORTAL_URL } from './constants';
 
 // Layouts & Route Guards
 import PublicLayout from './layouts/PublicLayout';
@@ -34,6 +35,26 @@ import TeacherDashboard from './pages/portal/TeacherDashboard';
 import PortalProfile from './pages/portal/PortalProfile';
 import PortalUnauthorized from './pages/portal/PortalUnauthorized';
 
+function ExternalRedirect({ to }: { to: string }) {
+  React.useEffect(() => {
+    window.location.replace(to);
+  }, [to]);
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 text-center">
+      <div className="w-10 h-10 border-4 border-brand-primary border-t-transparent rounded-full animate-spin mb-4" />
+      <h2 className="text-xl font-bold text-slate-800 mb-2">Redirecting to Pradeep Classes Portal...</h2>
+      <p className="text-sm text-slate-500 mb-4">Please wait while we redirect you to {to}</p>
+      <a 
+        href={to} 
+        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-primary text-white font-semibold text-sm hover:bg-brand-primary/90 transition-all shadow-md"
+      >
+        Click here if you are not automatically redirected
+      </a>
+    </div>
+  );
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation();
 
@@ -52,6 +73,14 @@ export default function App() {
           <Router>
             <ScrollToTop />
             <Routes>
+              {/* External Portal Redirections for Student, Teacher, and Portal */}
+              <Route path="/portal" element={<ExternalRedirect to={PORTAL_URL} />} />
+              <Route path="/portal/login" element={<ExternalRedirect to={PORTAL_URL} />} />
+              <Route path="/student" element={<ExternalRedirect to={PORTAL_URL} />} />
+              <Route path="/student-portal" element={<ExternalRedirect to={PORTAL_URL} />} />
+              <Route path="/teacher" element={<ExternalRedirect to={PORTAL_URL} />} />
+              <Route path="/teacher-portal" element={<ExternalRedirect to={PORTAL_URL} />} />
+
               {/* Public Website & Legacy CMS Admin Layout */}
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<Home />} />

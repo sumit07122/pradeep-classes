@@ -1,6 +1,8 @@
 
 import pradipSir from './assets/pradip.jpg';
 
+export const PORTAL_URL = "https://app.pradeepclasses.in";
+
 export const CONTACTS = {
   phone1: "8126180408",
   phone2: "7017775704",
