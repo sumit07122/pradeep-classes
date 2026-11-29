@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import Counter from '../components/Counter';
 import WhatsAppFloatingButton from '../components/WhatsAppFloatingButton';
 import QuickLinks from '../components/QuickLinks';
+import StudentPortalSection from '../components/StudentPortalSection';
 
 const ReviewsSection = lazy(() => import('../components/ReviewsSection'));
 const NoticeBoard = lazy(() => import('../components/NoticeBoard'));
@@ -275,6 +276,9 @@ export default function Home() {
           </motion.div>
         </div>
       </section>
+
+      {/* Pradeep Classes Student Portal Highlight Feature */}
+      <StudentPortalSection />
 
       {/* Mission & Vision */}
       <section className="py-24 bg-white transition-colors duration-300">
