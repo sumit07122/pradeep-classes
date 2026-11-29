@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { GraduationCap, Menu, X, Phone, Mail, Facebook, Instagram, Youtube, MapPin, Sun, Moon, Languages, Bell, PlayCircle } from 'lucide-react';
+import { GraduationCap, Menu, X, Phone, Mail, Facebook, Instagram, Youtube, MapPin, Sun, Moon, Languages, Bell, PlayCircle, ExternalLink, Laptop } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { CONTACTS, TRANSLATIONS } from '../constants';
+import { CONTACTS, TRANSLATIONS, PORTAL_URL } from '../constants';
 import { useApp } from '../context/AppContext';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -110,7 +110,19 @@ export default function Header() {
           </div>
         </div>
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          <a
+            href={PORTAL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-primary text-white hover:bg-brand-secondary rounded-full font-bold transition-all shadow-sm text-[11px] group"
+            title="Pradeep Classes Student & Teacher Portal"
+          >
+            <GraduationCap size={13} className="text-brand-secondary group-hover:text-white transition-colors" />
+            <span>Portal (app.pradeepclasses.in)</span>
+            <ExternalLink size={10} className="opacity-80" />
+          </a>
+
           <div className="flex items-center gap-2 bg-slate-200/50 p-1 rounded-lg">
             <button 
               onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
@@ -163,6 +175,18 @@ export default function Header() {
               </Link>
             ))}
 
+            <a 
+              href={PORTAL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-primary bg-brand-secondary/15 hover:bg-brand-secondary hover:text-white px-3.5 py-2 rounded-full border border-brand-secondary/30 transition-all hover:scale-105 shadow-sm"
+              title="Access Student & Teacher Portal at app.pradeepclasses.in"
+            >
+              <Laptop size={14} className="text-brand-secondary group-hover:text-white" />
+              <span>Portal Login</span>
+              <ExternalLink size={11} className="opacity-70" />
+            </a>
+
             <Link to="/contact" className="bg-brand-primary text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-brand-primary/90 hover:scale-105 active:scale-95 transition-all shadow-md shadow-brand-primary/20">
               {t.admission}
             </Link>
@@ -198,6 +222,18 @@ export default function Header() {
                   </Link>
                 ))}
                 
+                <a 
+                  href={PORTAL_URL} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="w-full flex items-center justify-center gap-2 bg-brand-secondary text-brand-primary py-3 rounded-xl font-bold shadow-sm hover:brightness-105 transition-all"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <GraduationCap size={18} />
+                  <span>Student & Teacher Portal</span>
+                  <ExternalLink size={14} />
+                </a>
+
                 <Link to="/contact" className="w-full block text-center bg-brand-primary text-white py-3 rounded-xl font-bold" onClick={() => setIsMenuOpen(false)}>
                   {t.admission}
                 </Link>

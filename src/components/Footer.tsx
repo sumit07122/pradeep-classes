@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { GraduationCap, Facebook, Instagram, Youtube, Phone, Mail, MapPin } from 'lucide-react';
+import { GraduationCap, Facebook, Instagram, Youtube, Phone, Mail, MapPin, ExternalLink } from 'lucide-react';
 import { motion } from 'motion/react';
-import { CONTACTS, TRANSLATIONS } from '../constants';
+import { CONTACTS, TRANSLATIONS, PORTAL_URL } from '../constants';
 import { useApp } from '../context/AppContext';
 
 export default function Footer() {
@@ -55,6 +55,18 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
+              <li key="student-portal">
+                <a 
+                  href={PORTAL_URL} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="text-brand-secondary hover:text-brand-primary text-sm transition-all flex items-center gap-2 group/link py-1.5 px-3 -ml-3 rounded-xl hover:bg-white hover:shadow-sm relative z-10 font-bold"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary group-hover/link:bg-brand-primary transition-colors shrink-0"></span>
+                  <span>Student Portal (app.pradeepclasses.in)</span>
+                  <ExternalLink size={12} className="opacity-70" />
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -90,8 +102,19 @@ export default function Footer() {
               </a>
             </span>
           </p>
-          <div className="flex gap-6">
-            <Link to="/portal/login" className="hover:text-brand-primary transition-colors">Staff Portal</Link>
+          <div className="flex flex-wrap justify-center md:justify-end items-center gap-x-5 gap-y-2">
+            <a href={PORTAL_URL} target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:text-brand-accent transition-colors font-bold flex items-center gap-1">
+              <span>Student Portal</span>
+              <ExternalLink size={11} />
+            </a>
+            <a href={PORTAL_URL} target="_blank" rel="noopener noreferrer" className="hover:text-brand-primary transition-colors flex items-center gap-1">
+              <span>Teacher Portal</span>
+              <ExternalLink size={11} />
+            </a>
+            <a href={PORTAL_URL} target="_blank" rel="noopener noreferrer" className="hover:text-brand-primary transition-colors flex items-center gap-1">
+              <span>Staff Login</span>
+              <ExternalLink size={11} />
+            </a>
             <Link to="/admin/login" className="hover:text-brand-primary transition-colors">Admin Login</Link>
             <a href="#" className="hover:text-brand-primary transition-colors">Privacy Policy</a>
             <a href="#" className="hover:text-brand-primary transition-colors">Terms of Service</a>
