@@ -2,6 +2,7 @@
 import pradipSir from './assets/pradip.jpg';
 
 export const PORTAL_URL = "https://app.pradeepclasses.in";
+export const ERP_ENQUIRY_ENDPOINT = "https://gajibrwnccddnrbnhwmh.supabase.co/functions/v1/submit-enquiry";
 
 export const CONTACTS = {
   phone1: "8126180408",

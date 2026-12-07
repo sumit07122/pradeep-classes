@@ -2,7 +2,7 @@ import React from 'react';
 import SEO from '../components/SEO';
 import { motion } from 'motion/react';
 import { MapPin, Phone, Mail } from 'lucide-react';
-import { CONTACTS } from '../constants';
+import { CONTACTS, ERP_ENQUIRY_ENDPOINT } from '../constants';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { handleFirestoreError, OperationType } from '../lib/firestore-errors';
@@ -28,13 +28,26 @@ export default function Contact() {
     
     try {
       try {
-        await addDoc(collection(db, 'inquiries'), {
-          name: formData.name,
-          phone: formData.phone,
-          message: formData.class + " - " + formData.message,
-          status: 'new',
-          createdAt: serverTimestamp()
-        });
+        await Promise.allSettled([
+          addDoc(collection(db, 'inquiries'), {
+            name: formData.name,
+            phone: formData.phone,
+            message: formData.class + " - " + formData.message,
+            status: 'new',
+            createdAt: serverTimestamp()
+          }),
+          fetch(ERP_ENQUIRY_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: formData.name,
+              phone: formData.phone,
+              class_level: formData.class,
+              message: formData.message,
+              source_page: 'pradeepclasses.in/contact',
+            }),
+          }),
+        ]);
         alert('Thank you! Your inquiry has been sent successfully. We will contact you soon.');
         setFormData({ name: '', phone: '', class: 'Select Class', message: '' });
       } catch (error) {

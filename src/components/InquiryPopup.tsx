@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { handleFirestoreError, OperationType } from '../lib/firestore-errors';
+import { ERP_ENQUIRY_ENDPOINT } from '../constants';
 
 export default function InquiryPopup() {
   const [isOpen, setIsOpen] = useState(false);
@@ -32,11 +33,24 @@ export default function InquiryPopup() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await addDoc(collection(db, 'inquiries'), {
-        ...formData,
-        status: 'new',
-        createdAt: serverTimestamp()
-      });
+      await Promise.allSettled([
+        addDoc(collection(db, 'inquiries'), {
+          ...formData,
+          status: 'new',
+          createdAt: serverTimestamp()
+        }),
+        fetch(ERP_ENQUIRY_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: formData.name,
+            phone: formData.phone,
+            email: formData.email,
+            message: formData.message,
+            source_page: 'pradeepclasses.in/popup',
+          }),
+        }),
+      ]);
       setSubmitted(true);
       localStorage.setItem('hasSeenInquiryPopup', 'true');
       setTimeout(() => {
