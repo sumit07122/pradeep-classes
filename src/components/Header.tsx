@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { GraduationCap, Menu, X, Phone, Mail, Facebook, Instagram, Youtube, MapPin, Sun, Moon, Languages, Bell, PlayCircle, ExternalLink, Laptop, Download, Smartphone, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { CONTACTS, TRANSLATIONS, PORTAL_URL } from '../constants';
+import { CONTACTS, TRANSLATIONS, PORTAL_URL, ERP_NOTICES_ENDPOINT } from '../constants';
 import { useApp } from '../context/AppContext';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { doc, getDoc } from 'firebase/firestore';
@@ -20,6 +20,7 @@ export default function Header() {
   useEffect(() => {
     const fetchAnnouncement = async () => {
       try {
+        let loadedFromFirestore = false;
         const docRef = doc(db, 'settings', 'general');
         const snap = await getDoc(docRef);
         if (snap.exists()) {
@@ -30,6 +31,23 @@ export default function Header() {
               link: data.announcementLink || '',
               active: data.announcementActive
             });
+            loadedFromFirestore = true;
+          }
+        }
+        if (!loadedFromFirestore) {
+          const res = await fetch(ERP_NOTICES_ENDPOINT);
+          if (res.ok) {
+            const payload = await res.json();
+            const topNotice = Array.isArray(payload?.notices)
+              ? payload.notices.find((n: any) => n.is_pinned || n.priority === 'urgent') || payload.notices[0]
+              : null;
+            if (topNotice?.title) {
+              setAnnouncement({
+                text: topNotice.title,
+                link: '/contact',
+                active: true,
+              });
+            }
           }
         }
       } catch (error) {

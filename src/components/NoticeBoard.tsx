@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
+import { ERP_NOTICES_ENDPOINT } from '../constants';
 import { Bell } from 'lucide-react';
 import { motion } from 'motion/react';
 
@@ -11,9 +12,33 @@ export default function NoticeBoard() {
   useEffect(() => {
     async function fetchNotices() {
       try {
-        const q = query(collection(db, 'notices'), orderBy('createdAt', 'desc'), limit(5));
-        const snapshot = await getDocs(q);
-        setNotices(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+        const [fbRes, erpRes] = await Promise.allSettled([
+          getDocs(query(collection(db, 'notices'), orderBy('createdAt', 'desc'), limit(5))),
+          fetch(ERP_NOTICES_ENDPOINT).then((r) => (r.ok ? r.json() : { notices: [] })),
+        ]);
+
+        const fbNotices =
+          fbRes.status === 'fulfilled'
+            ? fbRes.value.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+            : [];
+
+        const erpNotices =
+          erpRes.status === 'fulfilled' && Array.isArray(erpRes.value?.notices)
+            ? erpRes.value.notices.map((n: any) => {
+                const ts = n.created_at ? Date.parse(n.created_at) : Date.now();
+                return {
+                  id: `erp-${n.id}`,
+                  title: n.title,
+                  date: new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+                  createdAt: ts,
+                };
+              })
+            : [];
+
+        const merged = [...erpNotices, ...fbNotices].sort(
+          (a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)
+        );
+        setNotices(merged.slice(0, 6));
       } catch (error) {
         console.error('Failed to load notices', error);
       } finally {
