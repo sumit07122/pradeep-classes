@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { GraduationCap, Menu, X, Phone, Mail, Facebook, Instagram, Youtube, MapPin, Sun, Moon, Languages, Bell, PlayCircle, ExternalLink, Laptop } from 'lucide-react';
+import { GraduationCap, Menu, X, Phone, Mail, Facebook, Instagram, Youtube, MapPin, Sun, Moon, Languages, Bell, PlayCircle, ExternalLink, Laptop, Download, Smartphone, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CONTACTS, TRANSLATIONS, PORTAL_URL } from '../constants';
 import { useApp } from '../context/AppContext';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 
 export default function Header() {
   const { language, setLanguage, theme, toggleTheme } = useApp();
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+  const { isInstalled, isIOS, showInstallGuide, setShowInstallGuide, triggerInstall } = usePWAInstall();
   const location = useLocation();
   const t = TRANSLATIONS[language];
 
@@ -110,18 +112,35 @@ export default function Header() {
           </div>
         </div>
         
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
           <a
-            href={PORTAL_URL}
+            href={`${PORTAL_URL}/login`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-primary text-white hover:bg-brand-secondary rounded-full font-bold transition-all shadow-sm text-[11px] group"
             title="Pradeep Classes Student & Teacher Portal"
           >
             <GraduationCap size={13} className="text-brand-secondary group-hover:text-white transition-colors" />
-            <span>Portal (app.pradeepclasses.in)</span>
+            <span>Student Portal</span>
             <ExternalLink size={10} className="opacity-80" />
           </a>
+
+          {!isInstalled ? (
+            <button
+              type="button"
+              onClick={triggerInstall}
+              className="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-secondary/15 text-brand-primary hover:bg-brand-secondary hover:text-white border border-brand-secondary/30 rounded-full font-bold transition-all shadow-sm text-[11px]"
+              title="Install Pradeep Classes App on your phone or desktop"
+            >
+              <Download size={12} />
+              <span>Install App</span>
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full font-bold text-[11px]">
+              <CheckCircle2 size={12} />
+              <span>App Ready</span>
+            </span>
+          )}
 
           <div className="flex items-center gap-2 bg-slate-200/50 p-1 rounded-lg">
             <button 
@@ -176,11 +195,11 @@ export default function Header() {
             ))}
 
             <a 
-              href={PORTAL_URL}
+              href={`${PORTAL_URL}/login`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-primary bg-brand-secondary/15 hover:bg-brand-secondary hover:text-white px-3.5 py-2 rounded-full border border-brand-secondary/30 transition-all hover:scale-105 shadow-sm"
-              title="Access Student & Teacher Portal at app.pradeepclasses.in"
+              title="Student, Faculty & Admin Login at app.pradeepclasses.in"
             >
               <Laptop size={14} className="text-brand-secondary group-hover:text-white" />
               <span>Portal Login</span>
@@ -234,6 +253,20 @@ export default function Header() {
                   <ExternalLink size={14} />
                 </a>
 
+                {!isInstalled && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      triggerInstall();
+                    }}
+                    className="w-full flex items-center justify-center gap-2 bg-slate-100 text-brand-primary border border-slate-200 py-3 rounded-xl font-bold hover:bg-slate-200/70 transition-all"
+                  >
+                    <Download size={17} />
+                    <span>Install App</span>
+                  </button>
+                )}
+
                 <Link to="/contact" className="w-full block text-center bg-brand-primary text-white py-3 rounded-xl font-bold" onClick={() => setIsMenuOpen(false)}>
                   {t.admission}
                 </Link>
@@ -242,6 +275,79 @@ export default function Header() {
           )}
         </AnimatePresence>
       </nav>
+
+      {/* Install App Instructions Modal */}
+      <AnimatePresence>
+        {showInstallGuide && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setShowInstallGuide(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-brand-primary text-brand-secondary flex items-center justify-center">
+                    <Smartphone size={20} />
+                  </div>
+                  <div>
+                    <h3 className="font-black text-brand-primary text-base">Install Pradeep Classes App</h3>
+                    <p className="text-xs text-slate-500">Quick access from your home screen</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowInstallGuide(false)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {isIOS ? (
+                <ol className="space-y-2.5 text-sm text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-100 list-decimal list-inside">
+                  <li>Tap the <strong>Share</strong> icon in Safari&apos;s bottom bar.</li>
+                  <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+                  <li>Tap <strong>Add</strong> in the top-right corner.</li>
+                </ol>
+              ) : (
+                <ol className="space-y-2.5 text-sm text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-100 list-decimal list-inside">
+                  <li>Open the browser menu (<strong>⋮</strong> in Chrome or Edge).</li>
+                  <li>Select <strong>Install Pradeep Classes</strong> or <strong>Add to Home screen</strong>.</li>
+                  <li>You can also install the <strong>Student Portal App</strong> directly after opening it.</li>
+                </ol>
+              )}
+
+              <div className="flex gap-3 pt-1">
+                <a
+                  href={`${PORTAL_URL}/login`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 bg-brand-primary text-white py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-brand-primary/90 transition-all"
+                >
+                  <span>Open Student Portal</span>
+                  <ExternalLink size={13} />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setShowInstallGuide(false)}
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

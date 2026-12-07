@@ -36,7 +36,7 @@ const FAQItem = ({ question, answer }: { question: string, answer: string }) => 
     </div>
   );
 };
-import { ADVANTAGES, FACULTY, VIDEOS, CONTACTS, TRANSLATIONS } from '../constants';
+import { ADVANTAGES, FACULTY, VIDEOS, CONTACTS, TRANSLATIONS, PORTAL_URL } from '../constants';
 import { useApp } from '../context/AppContext';
 import { db } from '../lib/firebase';
 import { getDoc, doc, collection, query, onSnapshot } from 'firebase/firestore';
@@ -126,12 +126,22 @@ export default function Home() {
               <p className="text-lg text-slate-600 leading-relaxed max-w-lg">
                 {remoteSubtitle} Special batches for Navodaya, Sainik School, and IIT/NEET Foundation.
               </p>
-              <div className="flex flex-wrap gap-4 pt-4">
-                <Link to="/contact" className="bg-brand-primary text-white px-8 py-4 rounded-2xl font-bold hover:bg-brand-primary/90 hover:translate-y-[-2px] active:translate-y-0 transition-all shadow-xl shadow-brand-primary/30 flex items-center gap-2">
+              <div className="flex flex-wrap gap-3 sm:gap-4 pt-4">
+                <Link to="/contact" className="bg-brand-primary text-white px-7 py-4 rounded-2xl font-bold hover:bg-brand-primary/90 hover:translate-y-[-2px] active:translate-y-0 transition-all shadow-xl shadow-brand-primary/30 flex items-center gap-2">
                   Start Your Journey
                   <Phone size={18} />
                 </Link>
-                <Link to="/results" className="bg-white text-brand-primary border-2 border-brand-primary/10 px-8 py-4 rounded-2xl font-bold hover:bg-slate-50 transition-all flex items-center gap-2">
+                <a
+                  href={`${PORTAL_URL}/login`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-brand-secondary text-brand-primary px-7 py-4 rounded-2xl font-black hover:brightness-105 hover:translate-y-[-2px] active:translate-y-0 transition-all shadow-lg shadow-brand-secondary/25 flex items-center gap-2"
+                >
+                  <GraduationCap size={18} />
+                  Student Portal
+                  <ArrowRight size={17} />
+                </a>
+                <Link to="/results" className="bg-white text-brand-primary border-2 border-brand-primary/10 px-7 py-4 rounded-2xl font-bold hover:bg-slate-50 transition-all flex items-center gap-2">
                   View Results
                   <Trophy size={18} />
                 </Link>
