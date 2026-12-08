@@ -68,7 +68,7 @@ export default function Header() {
   ];
 
   return (
-    <header className="z-50">
+    <header className="sticky top-0 z-50">
       {/* Exam Notification Ticker */}
       <AnimatePresence>
         {announcement.active && announcement.text && (
@@ -216,7 +216,7 @@ export default function Header() {
               href={`${PORTAL_URL}/login`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-primary bg-brand-secondary/15 hover:bg-brand-secondary hover:text-white px-3.5 py-2 rounded-full border border-brand-secondary/30 transition-all hover:scale-105 shadow-sm"
+              className="group flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-primary bg-brand-secondary/15 hover:bg-brand-secondary hover:text-white px-3.5 py-2 rounded-full border border-brand-secondary/30 transition-all hover:scale-105 shadow-sm"
               title="Student, Faculty & Admin Login at app.pradeepclasses.in"
             >
               <Laptop size={14} className="text-brand-secondary group-hover:text-white" />

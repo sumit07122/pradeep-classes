@@ -28,7 +28,7 @@ export default function Contact() {
     
     try {
       try {
-        await Promise.allSettled([
+        const results = await Promise.allSettled([
           addDoc(collection(db, 'inquiries'), {
             name: formData.name,
             phone: formData.phone,
@@ -46,8 +46,14 @@ export default function Contact() {
               message: formData.message,
               source_page: 'pradeepclasses.in/contact',
             }),
+          }).then((r) => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r;
           }),
         ]);
+        if (results.every((r) => r.status === 'rejected')) {
+          throw new Error('Failed to submit inquiry');
+        }
         alert('Thank you! Your inquiry has been sent successfully. We will contact you soon.');
         setFormData({ name: '', phone: '', class: 'Select Class', message: '' });
       } catch (error) {

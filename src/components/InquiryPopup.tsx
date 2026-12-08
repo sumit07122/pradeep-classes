@@ -33,7 +33,7 @@ export default function InquiryPopup() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await Promise.allSettled([
+      const results = await Promise.allSettled([
         addDoc(collection(db, 'inquiries'), {
           ...formData,
           status: 'new',
@@ -49,8 +49,14 @@ export default function InquiryPopup() {
             message: formData.message,
             source_page: 'pradeepclasses.in/popup',
           }),
+        }).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r;
         }),
       ]);
+      if (results.every((r) => r.status === 'rejected')) {
+        throw new Error('Failed to submit inquiry');
+      }
       setSubmitted(true);
       localStorage.setItem('hasSeenInquiryPopup', 'true');
       setTimeout(() => {

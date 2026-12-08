@@ -19,7 +19,14 @@ export default function NoticeBoard() {
 
         const fbNotices =
           fbRes.status === 'fulfilled'
-            ? fbRes.value.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+            ? fbRes.value.docs.map((doc) => {
+                const raw = doc.data() as any;
+                const ts =
+                  typeof raw.createdAt?.toMillis === 'function'
+                    ? raw.createdAt.toMillis()
+                    : Number(raw.createdAt) || 0;
+                return { id: doc.id, ...raw, createdAt: ts };
+              })
             : [];
 
         const erpNotices =
