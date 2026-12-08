@@ -14,10 +14,16 @@ export default function Resources() {
 
   React.useEffect(() => {
     const q = query(collection(db, 'resources'), orderBy('year', 'desc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const docs = snapshot.docs.map(doc => doc.data());
-      setCloudResources(docs);
-    });
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const docs = snapshot.docs.map(doc => doc.data());
+        setCloudResources(docs);
+      },
+      (err) => {
+        console.error('Failed to load resources:', err);
+      }
+    );
     return () => unsubscribe();
   }, []);
 
@@ -36,7 +42,7 @@ export default function Resources() {
 
   const categories = Object.keys(grouped).map(catName => ({
     category: catName,
-    papers: grouped[catName].filter((p: any) => p.title.toLowerCase().includes(searchTerm.toLowerCase()))
+    papers: grouped[catName].filter((p: any) => (p.title || '').toLowerCase().includes(searchTerm.toLowerCase()))
   })).filter(cat => cat.papers.length > 0);
 
   return (

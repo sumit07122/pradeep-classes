@@ -48,7 +48,8 @@ export default function Blog() {
     setLoading(true);
     try {
       const feedUrl = categories[categoryKey as keyof typeof categories].url;
-      const newsRes = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${feedUrl}`);
+      const newsRes = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`);
+      if (!newsRes.ok) throw new Error(`HTTP ${newsRes.status}`);
       const newsData = await newsRes.json();
       const articles = newsData.items?.slice(0, 10) || [];
       setNews(articles);
@@ -196,7 +197,7 @@ export default function Blog() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {news.map((item, idx) => {
                   // clean up description HTML
-                  const cleanDesc = item.description.replace(/<[^>]+>/g, '').substring(0, 150) + '...';
+                  const cleanDesc = (item.description || '').replace(/<[^>]+>/g, '').substring(0, 150) + '...';
                   // use a placeholder if no thumbnail
                   // categorize images for fallback
                   const fallbackImages = {
